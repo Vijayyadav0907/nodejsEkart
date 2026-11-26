@@ -1,0 +1,22 @@
+import { useEffect, useState } from 'react'
+import { Trash2 } from 'lucide-react'
+import { toast } from 'sonner'
+import { useSelector } from 'react-redux'
+import { Button } from '@/components/ui/button'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import { createProduct, deleteProduct, getProducts, updateProduct } from '@/lib/api'
+
+const initial = { productName: '', productDesc: '', productPrice: '', category: '', brand: '' }
+
+const AdminProducts = () => {
+  const { accessToken } = useSelector((state) => state.auth); const [products, setProducts] = useState([]); const [form, setForm] = useState(initial); const [editingId, setEditingId] = useState(null); const [files, setFiles] = useState([]); const [saving, setSaving] = useState(false)
+  const load = () => getProducts().then(setProducts).catch((error) => toast.error(error.message)); useEffect(() => { load() }, [])
+  const update = (event) => setForm((current) => ({ ...current, [event.target.name]: event.target.value }))
+  const edit = (product) => { setEditingId(product._id); setForm({ productName: product.productName, productDesc: product.productDesc, productPrice: product.productPrice, category: product.category, brand: product.brand }); window.scrollTo({ top: 0, behavior: 'smooth' }) }
+  const submit = async (event) => { event.preventDefault(); setSaving(true); try { const payload = new FormData(); Object.entries(form).forEach(([key, value]) => payload.append(key, value)); files.forEach((file) => payload.append('files', file)); if (editingId) await updateProduct(accessToken, editingId, payload); else await createProduct(accessToken, payload); toast.success(editingId ? 'Product updated' : 'Product created'); setForm(initial); setFiles([]); setEditingId(null); event.target.reset(); load() } catch (error) { toast.error(error.message) } finally { setSaving(false) } }
+  const remove = async (id) => { if (!window.confirm('Delete this product?')) return; try { await deleteProduct(accessToken, id); setProducts((current) => current.filter((product) => product._id !== id)); toast.success('Product deleted') } catch (error) { toast.error(error.message) } }
+  return <main className="grid w-full gap-8 lg:grid-cols-[340px_1fr]"><Card className="h-fit"><CardHeader><CardTitle>{editingId ? 'Edit product' : 'Add product'}</CardTitle></CardHeader><CardContent><form onSubmit={submit} className="grid gap-4">{Object.keys(initial).map((field) => <div key={field}><Label htmlFor={`admin-${field}`}>{field === 'productDesc' ? 'Description' : field === 'productPrice' ? 'Price' : field[0].toUpperCase() + field.slice(1)}</Label>{field === 'productDesc' ? <textarea id={`admin-${field}`} name={field} value={form[field]} onChange={update} required className="mt-1.5 min-h-24 w-full rounded-lg border border-input bg-background px-3 py-2 text-sm outline-none" /> : <Input id={`admin-${field}`} name={field} type={field === 'productPrice' ? 'number' : 'text'} value={form[field]} onChange={update} required className="mt-1.5" />}</div>)}<div><Label htmlFor="admin-files">{editingId ? 'Replace images (optional)' : 'Product images'}</Label><Input id="admin-files" type="file" accept="image/*" multiple onChange={(event) => setFiles([...event.target.files])} className="mt-1.5" /></div><div className="flex gap-2"><Button type="submit" disabled={saving}>{saving ? 'Saving...' : editingId ? 'Update product' : 'Add product'}</Button>{editingId && <Button type="button" variant="outline" onClick={() => { setEditingId(null); setForm(initial) }}>Cancel</Button>}</div></form></CardContent></Card><section><h1 className="mb-6 text-3xl font-bold">Manage products</h1><div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">{products.map((product) => <Card key={product._id}><div className="aspect-video bg-muted">{product.productImg?.[0]?.url && <img src={product.productImg[0].url} alt={product.productName} className="size-full object-cover" />}</div><CardContent className="p-4"><h2 className="font-semibold">{product.productName}</h2><p className="mt-1 text-sm text-muted-foreground">₹{Number(product.productPrice).toLocaleString('en-IN')} · {product.category}</p><div className="mt-4 flex gap-2"><Button variant="outline" size="sm" onClick={() => edit(product)}>Edit</Button><Button variant="destructive" size="sm" onClick={() => remove(product._id)}><Trash2 /> Delete</Button></div></CardContent></Card>)}</div></section></main>
+}
+export default AdminProducts

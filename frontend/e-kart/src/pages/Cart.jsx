@@ -1,0 +1,22 @@
+import { useEffect, useMemo, useState } from 'react'
+import { Link } from 'react-router-dom'
+import { useDispatch, useSelector } from 'react-redux'
+import { Minus, Plus, ShoppingCart, Trash2 } from 'lucide-react'
+import { toast } from 'sonner'
+import AddressBook from '@/components/AddressBook'
+import { Button } from '@/components/ui/button'
+import { Card, CardContent } from '@/components/ui/card'
+import { getCart, removeFromCart, updateCartItem } from '@/lib/api'
+import { setCart } from '@/store/cartSlice'
+
+const Cart = () => {
+  const dispatch = useDispatch(); const { user, accessToken } = useSelector((state) => state.auth); const { items, loaded } = useSelector((state) => state.cart); const [busyId, setBusyId] = useState(null)
+  useEffect(() => { if (user && accessToken) getCart(accessToken).then((cart) => dispatch(setCart(cart))).catch((error) => toast.error(error.message)) }, [accessToken, dispatch, user])
+  const total = useMemo(() => items.reduce((sum, item) => sum + Number(item.productId?.productPrice || 0) * item.quantity, 0), [items])
+  const changeQuantity = async (item, quantity) => { if (quantity < 1) return; setBusyId(item.productId._id); try { dispatch(setCart(await updateCartItem(accessToken, item.productId._id, quantity))) } catch (error) { toast.error(error.message) } finally { setBusyId(null) } }
+  const remove = async (productId) => { setBusyId(productId); try { dispatch(setCart(await removeFromCart(accessToken, productId))) } catch (error) { toast.error(error.message) } finally { setBusyId(null) } }
+  if (!user || !accessToken) return <main className="mx-auto max-w-3xl px-6 py-16 text-center"><h1 className="text-2xl font-bold">Please log in to view your cart.</h1><Link to="/login" className="mt-5 inline-block rounded-md bg-[#171717] px-5 py-3 text-sm font-semibold text-white">Go to login</Link></main>
+  if (!loaded) return <main className="mx-auto max-w-5xl px-6 py-16 text-center text-muted-foreground">Loading your cart...</main>
+  return <main className="mx-auto w-full max-w-5xl px-6 py-10"><div className="mb-8"><p className="text-sm font-semibold uppercase tracking-[0.2em] text-[#9d4d68]">Your shopping bag</p><h1 className="mt-2 text-4xl font-bold tracking-tight">Cart</h1></div><AddressBook />{!items.length ? <Card className="mt-8 border-dashed"><CardContent className="flex flex-col items-center gap-4 py-16 text-center"><ShoppingCart className="size-12 text-muted-foreground" /><h2 className="text-xl font-semibold">Your cart is empty</h2><Link to="/products" className="rounded-lg bg-primary px-3 py-2 text-sm text-primary-foreground">Browse products</Link></CardContent></Card> : <div className="mt-8 grid gap-8 lg:grid-cols-[1fr_320px]"><section className="space-y-4">{items.map((item) => { const product = item.productId; const disabled = busyId === product?._id; return <Card key={product?._id}><CardContent className="flex gap-4 p-4"><div className="size-24 shrink-0 overflow-hidden rounded-lg bg-muted">{product?.productImg?.[0]?.url && <img src={product.productImg[0].url} alt={product.productName} className="size-full object-cover" />}</div><div className="min-w-0 flex-1"><h2 className="font-semibold">{product?.productName}</h2><p className="text-sm text-muted-foreground">₹{Number(product?.productPrice || 0).toLocaleString('en-IN')}</p><div className="mt-3 flex items-center gap-2"><Button variant="outline" size="icon-xs" disabled={disabled || item.quantity <= 1} onClick={() => changeQuantity(item, item.quantity - 1)}><Minus /></Button><span className="w-6 text-center">{item.quantity}</span><Button variant="outline" size="icon-xs" disabled={disabled} onClick={() => changeQuantity(item, item.quantity + 1)}><Plus /></Button></div></div><button type="button" disabled={disabled} onClick={() => remove(product?._id)} className="self-start p-2 text-muted-foreground hover:text-destructive"><Trash2 className="size-4" /></button></CardContent></Card> })}</section><Card className="h-fit"><CardContent className="p-5"><h2 className="font-semibold">Order summary</h2><div className="mt-5 flex justify-between border-t pt-4 text-lg font-bold"><span>Total</span><span>₹{total.toLocaleString('en-IN')}</span></div><Link to="/checkout" className="mt-5 inline-flex h-8 w-full items-center justify-center rounded-lg bg-primary px-3 text-sm font-medium text-primary-foreground">Proceed to checkout</Link></CardContent></Card></div>}</main>
+}
+export default Cart
