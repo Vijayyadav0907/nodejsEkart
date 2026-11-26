@@ -1,41 +1,34 @@
 import nodemailer from "nodemailer";
 import "dotenv/config";
 
+const verifyMail = async (token, email) => {
+  const mailUser = process.env.MAIL_USER?.trim();
+  const mailPass = process.env.MAIL_PASS?.trim();
 
-  const verifyMail = async (token, email) => {
-    const transporter = nodemailer.createTransport({
-        service: "gmail",
-        auth: {
-            user: process.env.MAIL_USER,
-            pass: process.env.MAIL_PASS
-        }
-    });
+  if (!mailUser || !mailPass) {
+    throw new Error("MAIL_USER and MAIL_PASS must be configured to send verification emails");
+  }
 
-    const frontendUrl = (process.env.FRONTEND_URL || "http://localhost:5173").replace(/\/$/, "");
-    const verificationUrl = `${frontendUrl}/verify/${encodeURIComponent(token)}`;
-    const mailConfig = {
-        from: process.env.MAIL_USER,
-        to: email,
-        subject: "Email Verification",
-        text: `Please verify your email by visiting: ${verificationUrl}`,
-        html: `<p>Please click the link below to verify your email:</p><a href="${verificationUrl}">Verify Email</a>`
-    };
+  const transporter = nodemailer.createTransport({
+    service: "gmail",
+    auth: {
+      user: mailUser,
+      pass: mailPass.replace(/\s/g, ""),
+    },
+  });
 
-    return transporter.sendMail(mailConfig , (error, info) =>{
-        if(error){
-            console.log(error);
-        }
-        else{
-            console.log("Email sent: " + info.response);
-        }
-    });
+  const frontendUrl = (process.env.FRONTEND_URL || "http://localhost:5173").replace(/\/$/, "");
+  const verificationUrl = `${frontendUrl}/verify/${encodeURIComponent(token)}`;
+  const mailConfig = {
+    from: mailUser,
+    to: email,
+    subject: "Email Verification",
+    text: `Please verify your email by visiting: ${verificationUrl}`,
+    html: `<p>Please click the link below to verify your email:</p><a href="${verificationUrl}">Verify Email</a>`,
+  };
+
+  return transporter.sendMail(mailConfig);
 }
 
 export default verifyMail;
-
-
-
-
-
-
 

@@ -18,6 +18,13 @@ export const register = async (req,res)=>{
         }
         const userExists = await User.findOne({email});
         if(userExists){
+            if(!userExists.isVerified){
+                const token = jwt.sign({id:userExists._id},process.env.JWT_SECRET_KEY, {expiresIn:"10m"});
+                userExists.token = token;
+                await userExists.save();
+                await verifyMail(token,email);
+                return res.status(200).json({message:"A new verification email has been sent."});
+            }
             return res.status(400).json({message:"User already exists"});
         }
 
@@ -37,10 +44,9 @@ export const register = async (req,res)=>{
         }); 
 
         const token = jwt.sign({id:newUser._id},process.env.JWT_SECRET_KEY, {expiresIn:"10m"});
-        verifyMail(token,email);
-
         newUser.token = token;
         await newUser.save();
+        await verifyMail(token,email);
           
 
 
@@ -129,9 +135,9 @@ export const reVerify = async(req,res)=>{
         }
 
         const token = jwt.sign({id:user._id},process.env.JWT_SECRET_KEY,{expiresIn:"10m"})
-        verifyMail(token,email)
         user.token = token
         await user.save()
+        await verifyMail(token,email)
         return res.status(200).json({
             success:true,
             message:"verification email sent again successfully",
