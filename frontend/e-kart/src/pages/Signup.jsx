@@ -7,6 +7,7 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { toast } from 'sonner'
+import { getApiUrl } from '@/lib/api'
 
 const Signup = () => {
   const [showPassword, setShowPassword] = useState(false)
@@ -31,7 +32,7 @@ const Signup = () => {
     setLoading(true)
 
     try{
-      const resposne = await fetch('http://localhost:5000/api/v1/users/register', {
+      const resposne = await fetch(getApiUrl('/users/register'), {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

@@ -11,7 +11,8 @@ import "dotenv/config";
         }
     });
 
-    const verificationUrl = `http://localhost:5173/verify/${encodeURIComponent(token)}`;
+    const frontendUrl = (process.env.FRONTEND_URL || "http://localhost:5173").replace(/\/$/, "");
+    const verificationUrl = `${frontendUrl}/verify/${encodeURIComponent(token)}`;
     const mailConfig = {
         from: process.env.MAIL_USER,
         to: email,

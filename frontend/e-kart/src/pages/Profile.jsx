@@ -9,6 +9,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { clearCredentials, updateUser } from '@/store/authSlice'
+import { getApiUrl } from '@/lib/api'
 
 const editableFields = ['firstName', 'lastName', 'phoneNo', 'address', 'city', 'zipCode']
 
@@ -89,7 +90,7 @@ const Profile = () => {
 
     setIsSaving(true)
     try {
-      const response = await fetch(`http://localhost:5000/api/v1/users/update/${user._id}`, {
+      const response = await fetch(getApiUrl(`/users/update/${user._id}`), {
         method: 'PUT',
         headers: { Authorization: `Bearer ${accessToken}` },
         body: payload,
@@ -117,7 +118,7 @@ const Profile = () => {
   const resendVerificationEmail = async () => {
     setIsResending(true)
     try {
-      const response = await fetch('http://localhost:5000/api/v1/users/reVerify', {
+      const response = await fetch(getApiUrl('/users/reVerify'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email: user.email }),

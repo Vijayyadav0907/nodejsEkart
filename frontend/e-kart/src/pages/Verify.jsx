@@ -4,6 +4,7 @@ import { toast } from 'sonner'
 
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { getApiUrl } from '@/lib/api'
 
 const Verify = () => {
   const { token } = useParams()
@@ -20,7 +21,7 @@ const Verify = () => {
       }
 
       try {
-        const response = await fetch('http://localhost:5000/api/v1/users/verify', {
+        const response = await fetch(getApiUrl('/users/verify'), {
           method: 'POST',
           headers: { Authorization: `Bearer ${token}` },
         })

@@ -4,6 +4,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { toast } from 'sonner'
 import { useDispatch } from 'react-redux'
 import { setCredentials } from '@/store/authSlice'
+import { getApiUrl } from '@/lib/api'
 
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card'
@@ -27,7 +28,7 @@ const Login = () => {
     setLoading(true)
 
     try {
-      const response = await fetch('http://localhost:5000/api/v1/users/login', {
+      const response = await fetch(getApiUrl('/users/login'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(formData),
