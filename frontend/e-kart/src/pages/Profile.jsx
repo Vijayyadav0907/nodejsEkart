@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useDispatch, useSelector } from 'react-redux'
 import { toast } from 'sonner'
@@ -29,15 +29,6 @@ const Profile = () => {
   const [selectedFile, setSelectedFile] = useState(null)
   const [imagePreview, setImagePreview] = useState('')
 
-  useEffect(() => {
-    if (user) {
-      const values = getFormData(user)
-      setFormData(values)
-      setOriginalData(values)
-      setImagePreview(user.profilePicUrl || '')
-    }
-  }, [user])
-
   if (!user) {
     return (
       <main className="mx-auto max-w-3xl px-6 py-16 text-center">
@@ -48,6 +39,7 @@ const Profile = () => {
   }
 
   const initials = `${user.firstName?.[0] || ''}${user.lastName?.[0] || ''}`.toUpperCase()
+  const profileImage = isEditing ? imagePreview : user.profilePicUrl || ''
 
   const startEditing = () => {
     const values = getFormData(user)
@@ -156,7 +148,7 @@ const Profile = () => {
         <CardContent className="p-6">
           <div className="flex flex-col items-center gap-5 sm:flex-row sm:items-start">
             <div className="relative flex size-32 shrink-0 items-center justify-center overflow-hidden rounded-full border-4 border-[#9d005b] bg-[#f1f1f1] text-3xl font-bold text-[#9d4d68]">
-              {imagePreview ? <img src={imagePreview} alt={`${user.firstName} ${user.lastName}`} className="size-full object-cover" /> : initials}
+              {profileImage ? <img src={profileImage} alt={`${user.firstName} ${user.lastName}`} className="size-full object-cover" /> : initials}
               {isEditing && <label className="absolute inset-0 flex cursor-pointer items-center justify-center bg-black/50 text-white"><Camera size={24} /><span className="sr-only">Change profile picture</span><input type="file" accept="image/*" onChange={handleImageChange} className="sr-only" /></label>}
             </div>
             <div className="text-center sm:pt-3 sm:text-left"><h2 className="text-xl font-semibold">{user.firstName} {user.lastName}</h2><p className="mt-1 text-sm text-muted-foreground">{user.email}</p>{user.isVerified ? <p className="mt-2 flex items-center justify-center gap-1 text-sm text-green-600 sm:justify-start"><CheckCircle2 size={15} />Verified account</p> : <div className="mt-2"><p className="text-sm text-amber-600">Email not verified</p><Button type="button" variant="link" disabled={isResending} onClick={resendVerificationEmail} className="h-auto px-0 text-[#9d4d68]">{isResending ? 'Sending...' : 'Resend verification email'}</Button></div>}</div>
