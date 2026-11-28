@@ -53,7 +53,7 @@ const Products = () => {
   const updateFilter = (key, value) => setFilters((current) => ({ ...current, [key]: value }))
 
   return (
-    <main className="mx-auto w-full max-w-7xl px-6 py-10">
+    <main className="mx-auto w-full max-w-7xl px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
       <div className="mb-10 max-w-2xl">
         <p className="mb-2 text-sm font-semibold uppercase tracking-[0.2em] text-muted-foreground">Curated for you</p>
         <h1 className="text-4xl font-bold tracking-tight sm:text-5xl">Find something you’ll love.</h1>

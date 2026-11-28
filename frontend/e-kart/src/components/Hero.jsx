@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom'
 
 const Hero = () => (
   <section className="overflow-hidden bg-[#fff0f8]">
-    <div className="mx-auto grid max-w-7xl items-center gap-10 px-6 py-20 lg:grid-cols-[1.05fr_0.95fr] lg:px-8 lg:py-28">
+    <div className="mx-auto grid max-w-7xl items-center gap-8 px-4 py-12 sm:px-6 sm:py-16 lg:grid-cols-[1.05fr_0.95fr] lg:px-8 lg:py-28">
       <div>
         <p className="mb-4 text-sm font-semibold uppercase tracking-[0.2em] text-[#9d4d68]">Shopping made simple</p>
         <h1 className="max-w-3xl text-4xl font-bold tracking-tight text-[#171717] sm:text-6xl">Everything you want, delivered with care.</h1>

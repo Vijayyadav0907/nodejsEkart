@@ -22,7 +22,7 @@ import Orders from './pages/Orders'
 import Analytics from './pages/Analytics'
 
 const PlaceholderPage = ({ title }) => (
-  <main className="mx-auto max-w-7xl px-6 py-12">
+  <main className="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-12 lg:px-8">
     <h1 className="text-3xl font-bold">{title}</h1>
     <p className="mt-2 text-muted-foreground">This page is coming soon.</p>
   </main>
