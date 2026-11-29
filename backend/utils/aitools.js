@@ -25,7 +25,7 @@ export const tools = [
                     },
 
                     maxPrice: {
-                        type: "number",
+                        type: ["number", "null"],
                         description: "Optional maximum product price in rupees."
                     }
                 }
