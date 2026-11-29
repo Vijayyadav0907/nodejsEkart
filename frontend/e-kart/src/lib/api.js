@@ -3,8 +3,29 @@ const API_URL = import.meta.env.VITE_API_URL || (
     ? 'http://localhost:5000/api/v1'
     : 'https://nodejsekart.onrender.com/api/v1'
 )
+const API_ORIGIN = API_URL.replace(/\/api\/v1\/?$/, '')
 
 export const getApiUrl = (path) => `${API_URL}${path}`
+export const getAIChatUrl = () => `${API_ORIGIN}/api/ai/chat`
+
+export const sendAIMessage = async (message, history = []) => {
+  const response = await fetch(getAIChatUrl(), {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ message, history }),
+  })
+  const data = await response.json().catch(() => ({}))
+
+  if (!response.ok || !data.success) {
+    throw new Error(data.message || 'Could not get a response from the assistant')
+  }
+
+  return {
+    message: data.message,
+    products: Array.isArray(data.products) ? data.products : [],
+    action: data.action,
+  }
+}
 
 export const getProducts = async (signal) => {
   const response = await fetch(`${API_URL}/products/getProducts`, { signal })

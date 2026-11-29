@@ -20,6 +20,7 @@ import AdminAddresses from './pages/AdminAddresses'
 import AdminLayout from './components/AdminLayout'
 import Orders from './pages/Orders'
 import Analytics from './pages/Analytics'
+import AIChatWidget from './components/AIChatWidget'
 
 const PlaceholderPage = ({ title }) => (
   <main className="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-12 lg:px-8">
@@ -63,6 +64,7 @@ const App = () => (
         </Routes>
       </div>
       <Footer />
+      <AIChatWidget />
     </div>
   </BrowserRouter>
 )

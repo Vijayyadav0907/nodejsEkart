@@ -6,25 +6,28 @@
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
     "start": "node server.js",
-    "dev": "nodemon server.js"
-    
+    "dev": "nodemon server.js",
+    "seed:products": "node migrations/seedProducts.js"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "type": "module",
   "dependencies": {
+    "@google/genai": "^3.6.1",
     "bcryptjs": "^3.0.3",
     "cloudinary": "^2.11.0",
     "cors": "^2.8.6",
     "datauri": "^4.1.0",
     "dotenv": "^18.0.10",
     "express": "^5.3.0",
+    "groq-sdk": "^1.6.0",
     "jsonwebtoken": "^9.0.3",
     "mongoose": "^9.12.1",
     "multer": "^2.5.0",
     "nodemailer": "^10.5.0",
     "nodemon": "^3.1.14",
+    "openai": "^7.65.0",
     "razorpay": "^2.9.8"
   }
 }
